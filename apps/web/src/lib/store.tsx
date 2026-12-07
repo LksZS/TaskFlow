@@ -61,9 +61,16 @@ interface StoreValue {
 
 const StoreContext = React.createContext<StoreValue | null>(null);
 
-const STORAGE_KEY = "taskflow.demo.v1";
+const STORAGE_KEY = "taskflow.demo.v2";
+/**
+ * Versão do dataset de demonstração. Ao evoluir os dados fictícios, incrementar
+ * invalida snapshots antigos do localStorage — caso contrário um visitante
+ * recorrente veria a fila de trabalho desatualizada da persona.
+ */
+const DATASET_VERSION = 2;
 
 type Persisted = {
+  datasetVersion?: number;
   tasks?: Task[];
   theme?: "light" | "dark";
   accent?: string;
@@ -99,14 +106,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const p: Persisted = JSON.parse(raw);
-        if (p.tasks) setTasks(p.tasks);
-        if (p.notifications) setNotifications(p.notifications);
-        if (p.consents) setConsents(p.consents);
-        if (p.privacyRequests) setPrivacyRequests(p.privacyRequests);
-        if (p.retention) setRetention(p.retention);
-        if (p.incidents) setIncidents(p.incidents);
-        if (p.automationRules) setAutomationRules(p.automationRules);
-        if (p.memberRoles) setMemberRoles(p.memberRoles);
+        // Preferências (tema/acento) sobrevivem; dados só se o dataset bater.
+        const sameDataset = p.datasetVersion === DATASET_VERSION;
+        if (sameDataset && p.tasks) setTasks(p.tasks);
+        if (sameDataset && p.notifications) setNotifications(p.notifications);
+        if (sameDataset && p.consents) setConsents(p.consents);
+        if (sameDataset && p.privacyRequests) setPrivacyRequests(p.privacyRequests);
+        if (sameDataset && p.retention) setRetention(p.retention);
+        if (sameDataset && p.incidents) setIncidents(p.incidents);
+        if (sameDataset && p.automationRules) setAutomationRules(p.automationRules);
+        if (sameDataset && p.memberRoles) setMemberRoles(p.memberRoles);
         if (p.accent) setAccentState(p.accent);
         if (typeof p.sidebarCollapsed === "boolean") setSidebarCollapsed(p.sidebarCollapsed);
         if (typeof p.reduceMotion === "boolean") setReduceMotionState(p.reduceMotion);
@@ -128,6 +137,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     if (!hydrated) return;
     const payload: Persisted = {
+      datasetVersion: DATASET_VERSION,
       tasks,
       theme,
       accent,
