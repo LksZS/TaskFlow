@@ -31,6 +31,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }, [pathname, router, searchParams]);
 
+  // Permite que qualquer página abra o compositor de tarefas sem prop drilling.
+  React.useEffect(() => {
+    const openComposer = () => setNewTaskOpen(true);
+    const openPalette = () => setSearchOpen(true);
+    window.addEventListener("taskflow:new-task", openComposer);
+    window.addEventListener("taskflow:search", openPalette);
+    return () => {
+      window.removeEventListener("taskflow:new-task", openComposer);
+      window.removeEventListener("taskflow:search", openPalette);
+    };
+  }, []);
+
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const mod = e.metaKey || e.ctrlKey;

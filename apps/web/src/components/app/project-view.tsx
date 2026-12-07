@@ -48,6 +48,7 @@ import { PRIORITY_META } from "@taskflow/shared";
 import { KanbanBoard } from "./kanban";
 import { ListView } from "./list-view";
 import { CalendarView, ProjectDashboard, TimelineView } from "./project-extra-views";
+import { uiEvents } from "@/lib/ui-events";
 
 type View = "board" | "list" | "calendar" | "timeline" | "dashboard";
 
@@ -143,7 +144,7 @@ export function ProjectView({ projectId }: { projectId: string }) {
             <Tip label="Compartilhar">
               <Button variant="ghost" size="icon-sm" aria-label="Compartilhar"><Share2 className="h-3.5 w-3.5" /></Button>
             </Tip>
-            <Button variant="brand" size="sm" className="gap-1.5" onClick={() => router.push(`/app/projects/${project.id}?task=tsk_atl_142`)}>
+            <Button variant="brand" size="sm" className="gap-1.5" onClick={uiEvents.newTask}>
               <Plus className="h-3.5 w-3.5" /> Nova tarefa
             </Button>
             <Button variant="ghost" size="icon-sm" aria-label="Ajustes"><MoreHorizontal className="h-4 w-4" /></Button>

@@ -36,6 +36,7 @@ import { cn, daysUntil, formatDate, relativeTime } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 import * as db from "@/lib/data";
 import { PRIORITY_META } from "@taskflow/shared";
+import { uiEvents } from "@/lib/ui-events";
 
 const PRIORITY_DOT: Record<string, string> = {
   urgent: "#f43f5e",
@@ -86,11 +87,9 @@ export function HomeDashboard() {
           <Link href="/app/my-tasks">
             <Button variant="outline" size="sm">Minhas tarefas</Button>
           </Link>
-          <Link href="/app/projects/prj_atlas">
-            <Button variant="brand" size="sm" className="gap-1.5">
-              <Plus className="h-3.5 w-3.5" /> Nova tarefa <span className="kbd ml-1 !border-white/20 !bg-white/15 !text-white">C</span>
-            </Button>
-          </Link>
+          <Button variant="brand" size="sm" className="gap-1.5" onClick={uiEvents.newTask}>
+            <Plus className="h-3.5 w-3.5" /> Nova tarefa <span className="kbd ml-1 !border-white/20 !bg-white/15 !text-white">C</span>
+          </Button>
         </div>
       </div>
 

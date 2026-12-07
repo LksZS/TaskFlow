@@ -27,6 +27,7 @@ import { useStore } from "@/lib/store";
 import * as db from "@/lib/data";
 import type { Task } from "@/lib/data/types";
 import { PRIORITY_META, STATUS_META } from "@taskflow/shared";
+import { uiEvents } from "@/lib/ui-events";
 
 type Tab = "today" | "upcoming" | "overdue" | "all" | "done";
 
@@ -95,11 +96,9 @@ export function MyTasksPage() {
             {mine.filter((t) => t.status !== "done").length} ativas · {countFor("overdue")} atrasadas · atualizadas em tempo real
           </p>
         </div>
-        <Link href="/app/projects/prj_atlas">
-          <Button variant="brand" size="sm" className="gap-1.5">
-            <Plus className="h-3.5 w-3.5" /> Nova tarefa
-          </Button>
-        </Link>
+        <Button variant="brand" size="sm" className="gap-1.5" onClick={uiEvents.newTask}>
+          <Plus className="h-3.5 w-3.5" /> Nova tarefa
+        </Button>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2 border-b pb-2">

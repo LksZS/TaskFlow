@@ -29,3 +29,7 @@ packages/database/prisma/dev.db-journal
 !.vscode/extensions.json
 playwright-report/
 test-results/
+
+# playwright
+test-results/
+playwright/.cache/
