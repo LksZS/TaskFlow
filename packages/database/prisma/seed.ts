@@ -141,16 +141,44 @@ async function main() {
   });
 
   console.log("▸ tarefas…");
-  const taskSeeds = [
-    { project: atlas, list: 0, key: "ATL-142", title: "Implementar autenticação SSO com Azure Entra ID", status: "in_progress", priority: "urgent", assignees: [1, 3], due: 2 },
-    { project: atlas, list: 0, key: "ATL-138", title: "Redesenhar dashboard de autoatendimento", status: "review", priority: "high", assignees: [4, 2], due: 1 },
-    { project: atlas, list: 1, key: "ATL-149", title: "Otimizar consultas N+1 na listagem de tarefas", status: "in_progress", priority: "high", assignees: [3], due: 0 },
-    { project: privacy, list: 0, key: "LGPD-21", title: "Responder DSAR de exportação — DSAR-2026-0042", status: "in_progress", priority: "urgent", assignees: [5], due: 0 },
-    { project: privacy, list: 0, key: "LGPD-23", title: "Anonimização de logs técnicos após 180 dias", status: "todo", priority: "high", assignees: [1], due: 9 },
+  const u = (email: string) => users.find((x) => x.email === email)!.id;
+  const marina = u("marina@nexadigital.com.br");
+  const rafael = u("rafael@nexadigital.com.br");
+  const camila = u("camila@nexadigital.com.br");
+  const bruno = u("bruno@nexadigital.com.br");
+  const livia = u("livia@nexadigital.com.br");
+  const helena = u("helena@nexadigital.com.br");
+
+  type Seed = {
+    project: typeof atlas;
+    list: number;
+    key: string;
+    title: string;
+    status: string;
+    priority: string;
+    assignees: string[];
+    dueOffset: number;
+  };
+
+  const taskSeeds: Seed[] = [
+    // Atlas
+    { project: atlas, list: 0, key: "ATL-142", title: "Implementar autenticação SSO com Azure Entra ID", status: "in_progress", priority: "urgent", assignees: [rafael, bruno], dueOffset: 2 },
+    { project: atlas, list: 0, key: "ATL-138", title: "Redesenhar dashboard de autoatendimento", status: "review", priority: "high", assignees: [livia, camila], dueOffset: 1 },
+    { project: atlas, list: 0, key: "ATL-157", title: "Aprovar entrega do novo portal com o cliente", status: "in_progress", priority: "urgent", assignees: [marina, camila], dueOffset: 0 },
+    { project: atlas, list: 0, key: "ATL-159", title: "Reduzir escopo do incremento para o prazo de 31/12", status: "todo", priority: "high", assignees: [marina], dueOffset: 1 },
+    { project: atlas, list: 1, key: "ATL-151", title: "Migrar relatórios para chart engine v3", status: "todo", priority: "medium", assignees: [bruno], dueOffset: 6 },
+    { project: atlas, list: 1, key: "ATL-149", title: "Otimizar consultas N+1 na listagem de tarefas", status: "in_progress", priority: "high", assignees: [bruno], dueOffset: 0 },
+    { project: atlas, list: 1, key: "ATL-162", title: "Publicar métricas de discovery do trimestre", status: "review", priority: "medium", assignees: [marina, livia], dueOffset: 3 },
+    // Privacidade
+    { project: privacy, list: 0, key: "LGPD-21", title: "Responder DSAR de exportação — DSAR-2026-0042", status: "in_progress", priority: "urgent", assignees: [helena], dueOffset: 0 },
+    { project: privacy, list: 0, key: "LGPD-26", title: "Revisar o Plano de Resposta a Incidentes com o DPO", status: "todo", priority: "high", assignees: [marina, helena], dueOffset: 2 },
+    { project: privacy, list: 0, key: "LGPD-23", title: "Anonimização de logs técnicos após 180 dias", status: "todo", priority: "high", assignees: [bruno], dueOffset: 9 },
   ];
 
+  // Vincula dependências reais ao final, quando todos os ids existem.
+  const created = new Map<string, string>();
   for (const seed of taskSeeds) {
-    await prisma.task.create({
+    const task = await prisma.task.create({
       data: {
         workspaceId: workspace.id,
         projectId: seed.project.id,
@@ -159,12 +187,20 @@ async function main() {
         title: seed.title,
         status: seed.status,
         priority: seed.priority,
-        dueDate: new Date(Date.now() + seed.due * 86_400_000),
-        createdById: users[0].id,
-        assignees: { create: seed.assignees.map((idx) => ({ userId: users[idx].id })) },
+        dueDate: new Date(Date.now() + seed.dueOffset * 86_400_000),
+        createdById: marina,
+        assignees: { create: seed.assignees.map((userId) => ({ userId })) },
       },
     });
+    created.set(seed.key, task.id);
   }
+
+  await prisma.taskDependency.createMany({
+    data: [
+      { dependentId: created.get("ATL-157")!, blockingId: created.get("ATL-142")! },
+      { dependentId: created.get("ATL-159")!, blockingId: created.get("ATL-157")! },
+    ],
+  });
 
   console.log("▸ governança de privacidade…");
   for (const record of DOSSIER) {

@@ -171,7 +171,7 @@ function Hierarchy() {
     { label: "Spaces", value: "5 departamentos", icon: Boxes, count: "áreas", color: "#22c58a" },
     { label: "Projects", value: "7 projetos", icon: FolderKanban, count: "iniciativas", color: "#c084fc" },
     { label: "Lists", value: "6 listas", icon: Layers, count: "conjuntos", color: "#fb923c" },
-    { label: "Tasks", value: "24 tarefas", icon: CircleCheck, count: "unidades", color: "#38bdf8" },
+    { label: "Tasks", value: "27 tarefas", icon: CircleCheck, count: "unidades", color: "#38bdf8" },
   ];
   return (
     <section id="hierarquia" className="border-y bg-surface-1/60 py-20 sm:py-28">
