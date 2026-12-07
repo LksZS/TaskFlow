@@ -34,3 +34,33 @@ describe("RBAC — can()", () => {
     expect(Object.keys(ROLE_PERMISSIONS).sort()).toEqual(["ADMIN", "GUEST", "MANAGER", "MEMBER", "OWNER"]);
   });
 });
+
+describe("RBAC — permissões de estrutura e membros", () => {
+  it("somente OWNER e ADMIN gerenciam acesso a espaços privados", () => {
+    expect(can("OWNER", "space:manage_members")).toBe(true);
+    expect(can("ADMIN", "space:manage_members")).toBe(true);
+    expect(can("MANAGER", "space:manage_members")).toBe(false);
+    expect(can("MEMBER", "space:manage_members")).toBe(false);
+  });
+
+  it("todos os papéis podem listar membros (leitura é baseline)", () => {
+    for (const role of ["OWNER", "ADMIN", "MANAGER", "MEMBER", "GUEST"] as const) {
+      expect(can(role, "member:view")).toBe(true);
+    }
+  });
+
+  it("GUEST não cria espaços nem convida", () => {
+    expect(can("GUEST", "space:create")).toBe(false);
+    expect(can("GUEST", "member:invite")).toBe(false);
+  });
+
+  it("apenas OWNER lê auditoria além de ADMIN", () => {
+    expect(can("ADMIN", "audit:view")).toBe(true);
+    expect(can("MANAGER", "audit:view")).toBe(false);
+  });
+
+  it("permissão desconhecida nunca é concedida", () => {
+    // @ts-expect-error — garantia de runtime contra strings arbitrárias
+    expect(can("ADMIN", "root:everything")).toBe(false);
+  });
+});

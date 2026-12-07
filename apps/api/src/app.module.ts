@@ -17,6 +17,15 @@ import { ReportsModule } from "./modules/reports/reports.module";
 import { NotificationsModule } from "./modules/notifications/notifications.module";
 import { HealthModule } from "./modules/health/health.module";
 import { AuditModule } from "./modules/privacy/audit/audit.module";
+import { SpacesModule } from "./modules/spaces/spaces.module";
+import { FoldersModule } from "./modules/folders/folders.module";
+import { ListsModule } from "./modules/lists/lists.module";
+import { MembersModule } from "./modules/members/members.module";
+import { CommentsModule } from "./modules/comments/comments.module";
+import { AttachmentsModule } from "./modules/attachments/attachments.module";
+import { ActivityModule } from "./modules/activity/activity.module";
+import { PermissionsModule } from "./modules/permissions/permissions.module";
+import { RealtimeApiModule } from "./modules/realtime/realtime.module";
 
 @Module({
   imports: [
@@ -29,9 +38,18 @@ import { AuditModule } from "./modules/privacy/audit/audit.module";
     AuthModule,
     UsersModule,
     WorkspacesModule,
+    MembersModule,
+    PermissionsModule,
+    SpacesModule,
+    FoldersModule,
     ProjectsModule,
+    ListsModule,
     TasksModule,
+    CommentsModule,
+    AttachmentsModule,
     NotificationsModule,
+    ActivityModule,
+    RealtimeApiModule,
     ReportsModule,
     AuditModule,
     PrivacyModule,

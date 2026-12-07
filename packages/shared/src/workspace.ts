@@ -10,10 +10,12 @@ export const PERMISSIONS = [
   "workspace:billing",
   "member:invite",
   "member:remove",
+  "member:view",
   "role:assign",
   "space:create",
   "space:update",
   "space:delete",
+  "space:manage_members",
   "project:create",
   "project:update",
   "project:delete",
@@ -36,10 +38,12 @@ export const ROLE_PERMISSIONS: Record<WorkspaceRole, Permission[] | "*"> = {
   ADMIN: [
     "member:invite",
     "member:remove",
+    "member:view",
     "role:assign",
     "space:create",
     "space:update",
     "space:delete",
+    "space:manage_members",
     "project:create",
     "project:update",
     "project:delete",
@@ -55,6 +59,7 @@ export const ROLE_PERMISSIONS: Record<WorkspaceRole, Permission[] | "*"> = {
     "audit:view",
   ],
   MANAGER: [
+    "member:view",
     "project:create",
     "project:update",
     "list:create",
@@ -65,8 +70,8 @@ export const ROLE_PERMISSIONS: Record<WorkspaceRole, Permission[] | "*"> = {
     "attachment:upload",
     "report:view",
   ],
-  MEMBER: ["task:create", "task:update", "comment:create", "attachment:upload"],
-  GUEST: ["comment:create"],
+  MEMBER: ["member:view", "task:create", "task:update", "comment:create", "attachment:upload"],
+  GUEST: ["member:view", "comment:create"],
 };
 
 export function can(role: WorkspaceRole, permission: Permission): boolean {
