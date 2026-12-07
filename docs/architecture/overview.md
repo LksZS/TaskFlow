@@ -81,3 +81,25 @@ Detalhes em [`multi-tenancy.md`](./multi-tenancy.md).
 | `reports` | Indicadores agregados |
 | `realtime` | Gateway Socket.IO |
 | `privacy` | LGPD: DSAR, consentimento, RoPA, retenção, incidentes, auditoria |
+
+## Deploy do frontend (Vercel)
+
+O app web é publicado na Vercel a partir do monorepo, sem duplicar código:
+
+```jsonc
+// apps/web/vercel.json
+{
+  "framework": "nextjs",
+  "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
+  "buildCommand": "cd ../.. && pnpm --filter @taskflow/web build",
+  "outputDirectory": ".next"
+}
+```
+
+- `rootDirectory: apps/web` no projeto; `sourceFilesOutsideRootDirectory` habilitado.
+- `postinstall` na raiz compila `@taskflow/shared` e `@taskflow/validations` para
+  `dist/` (a API consome CommonJS; o web transpila via `transpilePackages`).
+- Next.js ≥ 15.2 é obrigatório: a Vercel bloqueia o deploy de versões afetadas
+  por CVE-2025-29927 (`VULNERABLE_NEXTJS_VERSION`). O repositório usa 15.5.29.
+- API e worker rodam em Container Apps (ver `infrastructure/azure`), não na Vercel,
+  porque precisam de conexão persistente com Postgres, Redis, RabbitMQ e Socket.IO.

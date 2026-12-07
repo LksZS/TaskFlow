@@ -45,6 +45,19 @@ taskflow/
 └── pnpm-workspace.yaml
 ```
 
+## Demo ao vivo
+
+| Ambiente | URL |
+|---|---|
+| **Produção (Vercel)** | <https://taskflow-murex-six.vercel.app> |
+| Preview desta branch | <https://taskflow-git-arena-ee8d6675-taskflow-lkszs-projects.vercel.app> |
+| Local | `pnpm dev` → <http://localhost:3000> |
+
+O projeto na Vercel usa `rootDirectory: apps/web`, instala e compila a partir da
+raiz do monorepo (`pnpm install --frozen-lockfile` + `pnpm --filter @taskflow/web build`)
+para resolver os pacotes do workspace. Login da demo: `marina@nexadigital.com.br`
+/ `TaskFlow@2026` (MFA aceita qualquer código de 6 dígitos).
+
 ## Como rodar
 
 ```bash
