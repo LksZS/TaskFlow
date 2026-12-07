@@ -49,16 +49,27 @@ const ACCENTS = [
   { name: "Ciano", color: "#06b6d4" },
 ];
 
-export function SettingsPage() {
+const TABS = ["profile", "workspace", "appearance", "security", "billing"] as const;
+type SettingsTab = (typeof TABS)[number];
+
+export function SettingsPage({ initialTab = "profile" }: { initialTab?: SettingsTab }) {
   const { theme, setTheme, accent, setAccent, reduceMotion, setReduceMotion, resetDemo } = useStore();
-  const [tab, setTab] = React.useState("profile");
+  const [tab, setTab] = React.useState<SettingsTab>(initialTab);
+
+  // Mantém a URL sincronizada para permitir link direto a uma aba.
+  const selectTab = (value: string) => {
+    const next = (TABS as readonly string[]).includes(value) ? (value as SettingsTab) : "profile";
+    setTab(next);
+    const href = next === "profile" ? "/app/settings" : `/app/settings/${next}`;
+    if (typeof window !== "undefined") window.history.replaceState(null, "", href);
+  };
 
   return (
     <div className="mx-auto max-w-[1100px] px-4 py-5 lg:px-7">
       <h1 className="text-[22px] font-semibold tracking-[-0.02em]">Configurações</h1>
       <p className="mt-0.5 text-[12.5px] text-muted-foreground">Preferências da conta, workspace e segurança.</p>
 
-      <Tabs value={tab} onValueChange={setTab} className="mt-4">
+      <Tabs value={tab} onValueChange={selectTab} className="mt-4">
         <TabsList className="flex-wrap">
           <TabsTrigger value="profile"><User className="h-3.5 w-3.5" /> Perfil</TabsTrigger>
           <TabsTrigger value="workspace"><Building2 className="h-3.5 w-3.5" /> Workspace</TabsTrigger>
