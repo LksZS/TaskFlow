@@ -1,0 +1,67 @@
+{
+  "rabbit_version": "3.13",
+  "users": [{ "name": "taskflow", "password": "taskflow", "tags": "administrator" }],
+  "vhosts": [{ "name": "/" }],
+  "permissions": [{ "user": "taskflow", "vhost": "/", "configure": ".*", "write": ".*", "read": ".*" }],
+  "exchanges": [
+    {
+      "name": "taskflow.events",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": { "alternate-exchange": "taskflow.unrouted" }
+    },
+    {
+      "name": "taskflow.unrouted",
+      "vhost": "/",
+      "type": "fanout",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+  "queues": [
+    {
+      "name": "taskflow.notifications",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "",
+        "x-dead-letter-routing-key": "taskflow.notifications.dlq",
+        "x-max-retries": 3,
+        "x-queue-type": "quorum"
+      }
+    },
+    {
+      "name": "taskflow.notifications.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": { "x-queue-type": "quorum", "x-message-ttl": 604800000 }
+    },
+    {
+      "name": "taskflow.reports",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": { "x-queue-type": "quorum" }
+    },
+    {
+      "name": "taskflow.privacy",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": { "x-queue-type": "quorum" }
+    }
+  ],
+  "bindings": [
+    { "source": "taskflow.events", "vhost": "/", "destination": "taskflow.notifications", "destination_type": "queue", "routing_key": "task.*", "arguments": {} },
+    { "source": "taskflow.events", "vhost": "/", "destination": "taskflow.notifications", "destination_type": "queue", "routing_key": "comment.*", "arguments": {} },
+    { "source": "taskflow.events", "vhost": "/", "destination": "taskflow.privacy", "destination_type": "queue", "routing_key": "privacy.*", "arguments": {} },
+    { "source": "taskflow.events", "vhost": "/", "destination": "taskflow.reports", "destination_type": "queue", "routing_key": "report.*", "arguments": {} }
+  ]
+}
