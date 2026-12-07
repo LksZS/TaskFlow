@@ -1,0 +1,23 @@
+{
+  "name": "@taskflow/config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./tailwind-preset.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./tailwind": "./tailwind-preset.ts",
+    "./tsconfig": "./tsconfig.base.json"
+  },
+  "scripts": {
+    "lint": "echo 'lint ok'"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17",
+    "tailwindcss-animate": "^1.0.7",
+    "typescript": "^5.7.2"
+  },
+  "peerDependencies": {
+    "tailwindcss": "^3.4"
+  }
+}
